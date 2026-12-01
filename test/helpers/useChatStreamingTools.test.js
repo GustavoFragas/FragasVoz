@@ -22,7 +22,13 @@ async function renderChatStreaming(
   { settings = {}, electronAPI = {}, subscribed = true, mockModules = {} } = {}
 ) {
   installBrowserGlobals(t, {
-    initialStorage: { isSubscribed: String(subscribed) },
+    initialStorage: {
+      isSubscribed: String(subscribed),
+      // FragasVoz defaults to Portuguese and a dictionary; these prompts are pinned without them.
+      uiLanguage: "en",
+      preferredLanguage: "auto",
+      customDictionary: "[]",
+    },
     window: { electronAPI },
   });
   const vite = await createRendererServer(t, {

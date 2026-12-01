@@ -47,7 +47,10 @@ function uploadInputs(tree) {
 }
 
 test("upload policy feedback names the disabled feature independently of recording and updates without a reload", async (t) => {
-  installBrowserGlobals(t);
+  // FragasVoz starts a new profile local; this test transcribes on OpenWhispr Cloud.
+  installBrowserGlobals(t, {
+    initialStorage: { useLocalWhisper: "false", cloudTranscriptionMode: "openwhispr" },
+  });
   const container = installHookDom(t);
   const vite = await createRendererServer(t, {
     cachePrefix: "ow-upload-policy-feedback-",

@@ -73,7 +73,8 @@ for (const cachedModels of [[flash], [other, flash], [other, flash, glm]]) {
 
 test("live refresh removes Flash and normalizes a selection restored after startup", async (t) => {
   installBrowserGlobals(t, {
-    initialStorage: markers,
+    // FragasVoz starts a new profile's cleanup local; the Tinfoil pick is a providers scope.
+    initialStorage: { ...markers, cleanupMode: "providers" },
     window: {
       electronAPI: { getTinfoilChatModels: async () => [other, flash, glm] },
     },

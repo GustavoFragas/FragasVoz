@@ -1,9 +1,12 @@
 const { autoUpdater } = require("electron-updater");
 const UpdateHttpExecutor = require("./helpers/updateHttpExecutor");
+const { FRAGASVOZ_UPDATE_FEED } = require("./config/fragasVoz.js");
 
 // electron-updater can only replace an AppImage on Linux; deb, rpm and tar.gz
-// installs are updated by the package manager instead.
-const isUpdaterSupported = process.platform !== "linux" || Boolean(process.env.APPIMAGE);
+// installs are updated by the package manager instead. Without a FragasVoz feed
+// there is nothing to update from (see src/config/fragasVoz.js).
+const isUpdaterSupported =
+  FRAGASVOZ_UPDATE_FEED !== null && (process.platform !== "linux" || Boolean(process.env.APPIMAGE));
 
 class UpdateManager {
   constructor({ getPolicy = null } = {}) {
@@ -55,7 +58,7 @@ class UpdateManager {
   }
 
   setupAutoUpdater() {
-    if (process.env.NODE_ENV === "development") {
+    if (process.env.NODE_ENV === "development" || FRAGASVOZ_UPDATE_FEED === null) {
       return;
     }
 
@@ -64,12 +67,7 @@ class UpdateManager {
     );
     autoUpdater.httpExecutor = this.httpExecutor;
 
-    autoUpdater.setFeedURL({
-      provider: "github",
-      owner: "OpenWhispr",
-      repo: "openwhispr",
-      private: false,
-    });
+    autoUpdater.setFeedURL(FRAGASVOZ_UPDATE_FEED);
 
     // Use arch-specific update channel on macOS to prevent arm64/x64
     // from downloading mismatched artifacts. Both builds publish to the

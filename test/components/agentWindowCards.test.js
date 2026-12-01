@@ -113,6 +113,9 @@ async function mountWindow(t, { platform } = {}) {
     turn.abort();
   });
   const happyWindow = await installHappyDom(t);
+  // FragasVoz defaults to Portuguese and a dictionary; these labels are pinned in English.
+  happyWindow.localStorage.setItem("uiLanguage", "en");
+  happyWindow.localStorage.setItem("customDictionary", "[]");
   const main = { layouts: [], handlers: {}, requestsStarted: 0 };
   const on = (name) => (callback) => {
     main.handlers[name] = callback;

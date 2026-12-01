@@ -8,6 +8,7 @@ import { create } from "zustand";
 import { resolveSarvamMode, type SarvamMode } from "../utils/sarvam.js";
 import { GENERATE_NOTES_KEY } from "../helpers/builtinActions";
 import { API_ENDPOINTS } from "../config/constants";
+import { FRAGASVOZ_DEFAULTS } from "../config/fragasVoz.js";
 import i18n, { normalizeUiLanguage } from "../i18n";
 import { readStoredAccountScopeUserId } from "../lib/authAccountScope";
 import { ensureAgentNameInDictionary } from "../utils/agentName";
@@ -690,6 +691,40 @@ function deriveLegacyReasoningMode(
   if (provider && localLlmProviderIds.has(provider)) return "local";
   return "providers";
 }
+
+// FragasVoz: a profile that never chose a transcription engine or a cleanup mode
+// starts local instead of on OpenWhispr Cloud. Runs once, before
+// migrateProviderSettings() derives the modes from these keys and the copies
+// below carry them into Note Recording and audio upload.
+function seedFragasVozLocalDefaults() {
+  if (!isBrowser) return;
+  if (localStorage.getItem("_providerSettingsMigrated") === "1") return;
+  const isUnset = (key: string) => localStorage.getItem(key) === null;
+  const transcriptionChoice = [
+    "transcriptionMode",
+    "useLocalWhisper",
+    "cloudTranscriptionMode",
+    "cloudTranscriptionProvider",
+    "cloudTranscriptionModel",
+  ];
+  if (transcriptionChoice.every(isUnset)) {
+    localStorage.setItem("useLocalWhisper", String(FRAGASVOZ_DEFAULTS.useLocalWhisper));
+  }
+  // Legacy reasoning* keys count too: migrateLLMScopeKeys moves them to cleanup*.
+  const cleanupChoice = [
+    "cleanupMode",
+    "cleanupProvider",
+    "cleanupModel",
+    "cloudReasoningMode",
+    "reasoningProvider",
+    "reasoningModel",
+  ];
+  if (cleanupChoice.every(isUnset)) {
+    localStorage.setItem("cleanupMode", FRAGASVOZ_DEFAULTS.cleanupMode);
+  }
+}
+
+seedFragasVozLocalDefaults();
 
 function migrateProviderSettings() {
   if (!isBrowser) return;
@@ -1852,17 +1887,19 @@ export const MAX_TRANSLATION_TARGETS = 5;
 
 export const useSettingsStore = create<SettingsState>()((set, get) => ({
   uiLanguage: normalizeUiLanguage(
-    isBrowser ? localStorage.getItem("uiLanguage") || i18n.language : null
+    isBrowser ? localStorage.getItem("uiLanguage") || FRAGASVOZ_DEFAULTS.uiLanguage : null
   ),
+  // A new profile stores true via seedFragasVozLocalDefaults(); false only covers
+  // profiles whose stored mode predates it, so routing keeps matching that mode.
   useLocalWhisper: readBoolean("useLocalWhisper", false),
-  whisperModel: readString("whisperModel", "base"),
+  whisperModel: readString("whisperModel", FRAGASVOZ_DEFAULTS.whisperModel),
   localTranscriptionProvider: readLocalProvider("localTranscriptionProvider"),
   parakeetModel: readString("parakeetModel", ""),
   cohereModel: readString("cohereModel", DEFAULT_COHERE_MODEL),
   allowOpenAIFallback: readBoolean("allowOpenAIFallback", false),
   allowLocalFallback: readBoolean("allowLocalFallback", false),
   fallbackWhisperModel: readString("fallbackWhisperModel", "base"),
-  preferredLanguage: readString("preferredLanguage", "auto"),
+  preferredLanguage: readString("preferredLanguage", FRAGASVOZ_DEFAULTS.preferredLanguage),
   chineseScriptPreference: normalizeChineseScriptPreference(
     readString("chineseScriptPreference", "as-transcribed")
   ),
@@ -1887,7 +1924,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   uploadSarvamMode: resolveSarvamMode(readString("uploadSarvamMode", "")),
   cortiEnvironment: readString("cortiEnvironment", "us"),
   cortiTenant: readString("cortiTenant", "base"),
-  customDictionary: readStringArray("customDictionary", []),
+  customDictionary: readStringArray("customDictionary", [...FRAGASVOZ_DEFAULTS.customDictionary]),
   sharedDictionaryHints: readPersistedSharedHints(),
   snippets: (() => {
     try {

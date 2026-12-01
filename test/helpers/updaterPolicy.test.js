@@ -81,6 +81,10 @@ function setup({ snapshot = managed("user_choice"), getPolicy, download, check, 
   delete require.cache[modulePath];
   Module._load = function (request, parent, isMain) {
     if (request === "electron-updater") return { autoUpdater };
+    // FragasVoz ships without an update feed (updater off); these tests need one.
+    if (request === "./config/fragasVoz.js") {
+      return { FRAGASVOZ_UPDATE_FEED: { provider: "github", owner: "test", repo: "test" } };
+    }
     if (request === "./helpers/updateHttpExecutor") {
       return class {
         constructor() {

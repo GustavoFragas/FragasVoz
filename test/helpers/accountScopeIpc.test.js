@@ -66,6 +66,10 @@ const electronStub = {
 Module._load = function loadWithMocks(request, parent, isMain) {
   if (request === "electron") return electronStub;
   if (request === "electron-updater") return { autoUpdater };
+  // FragasVoz ships without an update feed (updater off); these tests need one.
+  if (request === "./config/fragasVoz.js" && parent?.filename.endsWith("/src/updater.js")) {
+    return { FRAGASVOZ_UPDATE_FEED: { provider: "github", owner: "test", repo: "test" } };
+  }
   if (parent?.filename.endsWith("/affiliateLinks.js") && request === "./tokenStore") {
     return { getState: () => ({ ...tokenState }) };
   }

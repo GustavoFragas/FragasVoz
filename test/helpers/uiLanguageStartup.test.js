@@ -51,7 +51,10 @@ function loadEnvironmentManager(t, userDataDirectory) {
   }
 }
 
-test("fresh Chinese browser locale survives settings hydration", async (t) => {
+// FragasVoz: with nothing stored the UI language is Portuguese, not the browser
+// locale. i18n starts on the browser locale and hydration moves it to Portuguese,
+// still implicit (nothing persisted).
+test("fresh profile switches from the Chinese browser locale to Portuguese on hydration", async (t) => {
   installNavigatorLanguage(t, "zh-Hans-CN");
   installBrowserGlobals(t, {
     initialStorage: {
@@ -88,9 +91,9 @@ test("fresh Chinese browser locale survives settings hydration", async (t) => {
     },
     {
       initialLanguage: "zh-CN",
-      initialStoreLanguage: "zh-CN",
-      hydratedLanguage: "zh-CN",
-      hydratedStoreLanguage: "zh-CN",
+      initialStoreLanguage: "pt",
+      hydratedLanguage: "pt",
+      hydratedStoreLanguage: "pt",
       persistedLanguage: null,
     }
   );

@@ -48,6 +48,10 @@ function createUpdateManager(autoUpdater) {
   delete require.cache[updaterModulePath];
   Module._load = function loadWithMocks(request, parent, isMain) {
     if (request === "electron-updater") return { autoUpdater };
+    // FragasVoz ships without an update feed (updater off); these tests need one.
+    if (request === "./config/fragasVoz.js") {
+      return { FRAGASVOZ_UPDATE_FEED: { provider: "github", owner: "test", repo: "test" } };
+    }
     if (request === "electron") {
       const emitter = { on() {}, removeListener() {} };
       return { autoUpdater: emitter, app: emitter };

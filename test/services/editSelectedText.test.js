@@ -9,6 +9,10 @@ async function editor(t, settings = {}) {
   const { usePolicyStore } = await vite.ssrLoadModule("/stores/policyStore.ts");
   usePolicyStore.setState({ status: "unmanaged", policy: null });
   useSettingsStore.setState({
+    // FragasVoz defaults to Portuguese and a dictionary; these prompts are pinned without them.
+    uiLanguage: "en",
+    preferredLanguage: "auto",
+    customDictionary: [],
     useDictationAgent: true,
     dictationAgentMode: "providers",
     dictationAgentProvider: "openai",

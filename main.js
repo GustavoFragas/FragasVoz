@@ -269,8 +269,8 @@ if (!gotSingleInstanceLock) {
 const isLiveWindow = (window) => window && !window.isDestroyed();
 
 // Ensure macOS menus use the proper casing for the app name
-if (process.platform === "darwin" && app.getName() !== "OpenWhispr") {
-  app.setName("OpenWhispr");
+if (process.platform === "darwin" && app.getName() !== "FragasVoz") {
+  app.setName("FragasVoz");
 }
 
 // Add global error handling for uncaught exceptions
@@ -290,6 +290,7 @@ process.on("unhandledRejection", (reason, promise) => {
 
 // Import helper module classes (but don't instantiate yet - wait for app.whenReady())
 const EnvironmentManager = require("./src/helpers/environment");
+const { FRAGASVOZ_DEFAULTS } = require("./src/config/fragasVoz.js");
 const WindowManager = require("./src/helpers/windowManager");
 const DatabaseManager = require("./src/helpers/database");
 const ClipboardManager = require("./src/helpers/clipboard");
@@ -500,7 +501,8 @@ function initializeCoreManagers() {
   }
 
   environmentManager = new EnvironmentManager();
-  const uiLanguage = environmentManager.getUiLanguage(app.getLocale());
+  // FragasVoz: tray and menus follow the saved UI language, else Portuguese, not the OS locale.
+  const uiLanguage = environmentManager.getUiLanguage(FRAGASVOZ_DEFAULTS.uiLanguage);
   changeLanguage(uiLanguage);
   debugLogger.refreshLogLevel();
 

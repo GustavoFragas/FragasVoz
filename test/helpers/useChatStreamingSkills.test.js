@@ -70,7 +70,13 @@ async function renderChat(
   let unmount;
   if (live) addTeardown(t, async () => unmount?.());
   installBrowserGlobals(t, {
-    initialStorage: { isSubscribed: "true" },
+    initialStorage: {
+      isSubscribed: "true",
+      // FragasVoz defaults to Portuguese and a dictionary; these prompts are pinned without them.
+      uiLanguage: "en",
+      preferredLanguage: "auto",
+      customDictionary: "[]",
+    },
     window: { electronAPI },
   });
   const container = live ? installHookDom(t) : null;

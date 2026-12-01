@@ -20,6 +20,8 @@ const STORED_NOTE = {
 async function loadStore(t, storedNote = STORED_NOTE) {
   const updates = [];
   installBrowserGlobals(t, {
+    // FragasVoz ships a default dictionary; these prompts are pinned without one.
+    initialStorage: { customDictionary: "[]" },
     window: {
       electronAPI: {
         updateNote: async (noteId, payload) => {

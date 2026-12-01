@@ -52,7 +52,11 @@ async function renderChatStreaming(
   t,
   { electronAPI = {}, settings = {}, onStreamComplete, live = false, beforeEffects } = {}
 ) {
-  installBrowserGlobals(t, { window: { electronAPI } });
+  installBrowserGlobals(t, {
+    // FragasVoz defaults to Portuguese and a dictionary; these prompts are pinned without them.
+    initialStorage: { uiLanguage: "en", preferredLanguage: "auto", customDictionary: "[]" },
+    window: { electronAPI },
+  });
   const container = live ? installHookDom(t) : null;
   const vite = await createRendererServer(t, {
     cachePrefix: "openwhispr-chat-streaming-cancellation-test-",
